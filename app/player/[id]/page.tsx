@@ -67,7 +67,21 @@ export default function PlayerDetailPage() {
     init()
   }, [params.id])
 
-  // ... (handlers)
+  const handleCancelEdit = () => {
+    setIsEditingReport(false)
+    setEditedReport(player?.technicalReport || "")
+  }
+
+  const handleSaveReport = async () => {
+    if (!player) return
+    
+    // Optimistic update
+    const updatedPlayer = { ...player, technicalReport: editedReport }
+    setPlayer(updatedPlayer)
+    setIsEditingReport(false)
+    
+    await updatePlayerTechnicalReport(player.id, editedReport)
+  }
 
   if (loading) {
      return <div className="flex h-screen items-center justify-center"><Loader2 className="animate-spin h-8 w-8 text-red-700" /></div>

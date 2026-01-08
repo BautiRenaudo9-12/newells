@@ -36,30 +36,33 @@ export default function NewReportPage() {
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
-    const currentUser = getCurrentUser()
-    if (currentUser) {
-      setUser(currentUser)
+    const init = async () => {
+      const currentUser = await getCurrentUser()
+      if (currentUser) {
+        setUser(currentUser)
 
-      // Verificar que el usuario puede crear informes
-      // Check permission using RBAC helper
-      const canCreate = canCreateReport(currentUser.role, currentUser.role)
+        // Verificar que el usuario puede crear informes
+        // Check permission using RBAC helper
+        const canCreate = canCreateReport(currentUser.role, currentUser.role)
 
-      if (!canCreate) {
-        toast({
-          title: "Acceso denegado",
-          description: "No tiene permisos para crear informes",
-          variant: "destructive",
-        })
-        router.push("/dashboard")
-        return
+        if (!canCreate) {
+          toast({
+            title: "Acceso denegado",
+            description: "No tiene permisos para crear informes",
+            variant: "destructive",
+          })
+          router.push("/dashboard")
+          return
+        }
+      }
+
+      const playerId = params.id as string
+      const foundPlayer = await getPlayerById(playerId)
+      if (foundPlayer) {
+        setPlayer(foundPlayer)
       }
     }
-
-    const playerId = params.id as string
-    const foundPlayer = getPlayerById(playerId)
-    if (foundPlayer) {
-      setPlayer(foundPlayer)
-    }
+    init()
   }, [params.id, router, toast])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
